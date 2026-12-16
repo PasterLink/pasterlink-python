@@ -36,6 +36,15 @@ def test_version_in_changelog_and_pyproject() -> None:
     assert 'dynamic = ["version"]' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
 
+def test_release_metadata_is_consistent() -> None:
+    version = pasterlink.__version__
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert re.search(rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$", changelog, re.M)
+    assert f"[{version}]: https://github.com/PasterLink/pasterlink-python/releases/tag/v{version}" in changelog
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "pip install pasterlink\n" in readme and "not on PyPI" not in readme
+
+
 def test_no_runtime_dependencies() -> None:
     assert re.search(r"^dependencies = \[\]$", (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M)
 

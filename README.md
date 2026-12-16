@@ -39,13 +39,11 @@ The PasterLink API is available to **Creator Mode** accounts.
 
 ## Install
 
-The package is not on PyPI yet. Install it from GitHub:
-
 ```sh
-pip install "git+https://github.com/PasterLink/pasterlink-python"
+pip install pasterlink
 ```
 
-Python 3.11 or newer is required.
+Python 3.11 or newer is required. The package has no dependencies.
 
 ## Quick start
 
@@ -120,8 +118,9 @@ pasterlink bulk upload.txt     # links saved to pasterlink.txt
 pasterlink bulk upload.csv     # title,body,url saved to pasterlink.csv
 ```
 
-This replaces the standalone bulk uploader script. The input files and output
-files are the same, and the tool also:
+It reads the same input files and writes the same output files as the
+standalone [bulk uploader script](https://github.com/PasterLink/pasterlink-api/tree/main/tools/bulk-uploader),
+which remains available. The command also:
 
 - saves each link as soon as its paste exists, so nothing is lost if a run stops;
 - tells you where to resume (`--skip N`) if it stops early;

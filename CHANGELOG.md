@@ -6,7 +6,9 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
-First release, planned as version 0.1.0.
+## [0.1.0] - 2026-12-16
+
+First release.
 
 ### Added
 
@@ -20,4 +22,8 @@ First release, planned as version 0.1.0.
   Ambiguous create failures are never retried automatically; the exception
   carries the `idempotency_key` for a safe manual retry.
 - `pasterlink` command-line tool, including `pasterlink bulk` for TXT and CSV
-  files (replaces the standalone bulk uploader script, with resumable runs).
+  files: the same inputs and outputs as the standalone bulk uploader, with
+  resumable runs.
+
+[Unreleased]: https://github.com/PasterLink/pasterlink-python/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/PasterLink/pasterlink-python/releases/tag/v0.1.0
