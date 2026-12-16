@@ -14,7 +14,8 @@
 <p align="center">
   <a href="https://github.com/PasterLink/pasterlink-python/actions/workflows/ci.yml"><img src="https://github.com/PasterLink/pasterlink-python/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/PasterLink/pasterlink-python/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+">
+  <a href="https://pypi.org/project/pasterlink/"><img src="https://img.shields.io/pypi/v/pasterlink.svg" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/pasterlink/"><img src="https://img.shields.io/pypi/pyversions/pasterlink.svg" alt="Supported Python versions"></a>
 </p>
 
 ---
@@ -44,6 +45,7 @@ pip install pasterlink
 ```
 
 Python 3.11 or newer is required. The package has no dependencies.
+Package page: [pypi.org/project/pasterlink](https://pypi.org/project/pasterlink/).
 
 ## Quick start
 
