@@ -1,0 +1,5 @@
+# Development and CI only. The package itself has no runtime dependencies.
+pytest==9.2.0
+mypy==2.4.1
+build==1.6.1
+PyYAML==6.0.5

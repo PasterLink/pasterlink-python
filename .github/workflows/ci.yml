@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The published OpenAPI description the models are checked against (pinned commit).
+  OPENAPI_URL: https://raw.githubusercontent.com/PasterLink/pasterlink-api/d911f0af3e0e474a6bda5f307b27a5fdbce7de94/openapi/openapi.yaml
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements-dev.txt -e .
+      - name: Download the published OpenAPI description
+        run: curl -sSfLo "$RUNNER_TEMP/openapi.yaml" "$OPENAPI_URL"
+      - name: Run tests (client, transport, CLI, bulk, examples, spec conformance)
+        run: pytest
+        env:
+          PASTERLINK_OPENAPI: ${{ runner.temp }}/openapi.yaml
+      - name: Type check
+        run: mypy
+
+  package:
+    name: Build and check the package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m build
+      - name: Install the wheel in a clean environment and smoke test it
+        run: |
+          python -m venv /tmp/wheel-env
+          /tmp/wheel-env/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/wheel-env/bin/pasterlink --version
+          /tmp/wheel-env/bin/python -c "import pasterlink, sys; assert not [m for m in sys.modules if m.split('.')[0] in {'requests','urllib3'}]; print(pasterlink.__version__)"
+          test -f "$(/tmp/wheel-env/bin/python -c 'import pasterlink, os; print(os.path.dirname(pasterlink.__file__))')/py.typed"
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (checksum verified)
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "$base/$file"
+          curl -sSfL "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt" | grep " $file\$" | sha256sum -c -
+          tar -xzf "$file" gitleaks
+      - name: Scan history and working tree
+        run: |
+          ./gitleaks git . --redact --no-banner --exit-code 1
+          ./gitleaks dir . --redact --no-banner --exit-code 1
